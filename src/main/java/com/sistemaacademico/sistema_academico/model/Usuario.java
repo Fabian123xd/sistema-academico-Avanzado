@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
+import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * Tabla centralizada de perfiles. Todos los usuarios de la plataforma
  * (administradores, docentes y estudiantes) viven aqui y se diferencian
@@ -34,8 +34,9 @@ public class Usuario {
     @Column(unique = true, length = 30)
     private String codigo;
 
-    @Column(nullable = false)
-    private String password;
+     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+@Column(nullable = false)
+private String password;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
