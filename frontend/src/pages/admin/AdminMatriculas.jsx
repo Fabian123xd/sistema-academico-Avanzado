@@ -8,6 +8,8 @@ export default function AdminMatriculas() {
   const [estudianteId, setEstudianteId] = useState('')
   const [cursoId, setCursoId] = useState('')
   const [matriculas, setMatriculas] = useState([])
+  const [cargandoMatriculas, setCargandoMatriculas] = useState(false)
+  const [errorMatriculas, setErrorMatriculas] = useState(false)
   const [vacantes, setVacantes] = useState(null)
   const [cruceAlerta, setCruceAlerta] = useState(null)
   const [errorValidacionCruce, setErrorValidacionCruce] = useState(false)
@@ -26,10 +28,20 @@ export default function AdminMatriculas() {
 
   useEffect(() => {
     if (cursoId) {
-      adminService.matriculasDeCurso(cursoId).then(setMatriculas)
+      setCargandoMatriculas(true)
+      setErrorMatriculas(false)
+      adminService.matriculasDeCurso(cursoId)
+        .then(setMatriculas)
+        .catch(() => {
+          setMatriculas([])
+          setErrorMatriculas(true)
+        })
+        .finally(() => setCargandoMatriculas(false))
       adminService.vacantesDeCurso(cursoId).then(setVacantes).catch(() => setVacantes(null))
     } else {
       setMatriculas([])
+      setErrorMatriculas(false)
+      setCargandoMatriculas(false)
       setVacantes(null)
     }
   }, [cursoId])
@@ -128,6 +140,7 @@ export default function AdminMatriculas() {
 
       <Card className="card-custom p-3">
         <h5>Estudiantes matriculados {cursoId && `en el curso seleccionado`}</h5>
+        {errorMatriculas && <Alert variant="danger">No se pudieron cargar las matrículas. Intenta seleccionar el curso nuevamente.</Alert>}
         <Table striped hover responsive className="mt-2">
           <thead><tr><th>Código</th><th>Estudiante</th><th>Fecha matrícula</th><th>Estado</th></tr></thead>
           <tbody>
@@ -139,7 +152,8 @@ export default function AdminMatriculas() {
                 <td>{m.estado}</td>
               </tr>
             ))}
-            {matriculas.length === 0 && <tr><td colSpan={4} className="text-center small-muted">Selecciona un curso para ver sus matrículas</td></tr>}
+            {cargandoMatriculas && <tr><td colSpan={4} className="text-center small-muted">Cargando matrículas...</td></tr>}
+            {!cargandoMatriculas && !errorMatriculas && matriculas.length === 0 && <tr><td colSpan={4} className="text-center small-muted">Selecciona un curso para ver sus matrículas</td></tr>}
           </tbody>
         </Table>
       </Card>
