@@ -29,6 +29,8 @@ export default function AdminMatriculas() {
 
   useEffect(() => {
     if (cursoId) {
+      setMatriculas([])
+      setBusquedaMatricula('')
       setCargandoMatriculas(true)
       setErrorMatriculas(false)
       adminService.matriculasDeCurso(cursoId)
@@ -150,7 +152,14 @@ export default function AdminMatriculas() {
       </Card>
 
       <Card className="card-custom p-3">
-        <h5>Estudiantes matriculados {cursoId && `en el curso seleccionado`}</h5>
+        <div className="d-flex justify-content-between align-items-center">
+          <h5 className="mb-0">Estudiantes matriculados {cursoId && `en el curso seleccionado`}</h5>
+          {cursoId && !cargandoMatriculas && !errorMatriculas && (
+            <Badge bg="secondary">
+              {terminoBusqueda ? `${matriculasFiltradas.length} de ${matriculas.length} resultados` : `${matriculas.length} matriculados`}
+            </Badge>
+          )}
+        </div>
         {errorMatriculas && <Alert variant="danger">No se pudieron cargar las matrículas. Intenta seleccionar el curso nuevamente.</Alert>}
         <Form.Control
           className="mt-2"
@@ -172,7 +181,15 @@ export default function AdminMatriculas() {
               </tr>
             ))}
             {cargandoMatriculas && <tr><td colSpan={4} className="text-center small-muted">Cargando matrículas...</td></tr>}
-            {!cargandoMatriculas && !errorMatriculas && matriculasFiltradas.length === 0 && <tr><td colSpan={4} className="text-center small-muted">{terminoBusqueda ? 'No se encontraron matrículas con esa búsqueda' : 'Selecciona un curso para ver sus matrículas'}</td></tr>}
+            {!cargandoMatriculas && !errorMatriculas && matriculasFiltradas.length === 0 && (
+              <tr><td colSpan={4} className="text-center small-muted">
+                {!cursoId
+                  ? 'Selecciona un curso para ver sus matrículas'
+                  : terminoBusqueda
+                    ? 'No se encontraron matrículas con esa búsqueda'
+                    : 'Aún no hay estudiantes matriculados en este curso'}
+              </td></tr>
+            )}
           </tbody>
         </Table>
       </Card>
