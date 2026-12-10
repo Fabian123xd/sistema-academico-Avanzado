@@ -12,6 +12,7 @@ export default function AdminMatriculas() {
   const [cruceAlerta, setCruceAlerta] = useState(null)
   const [errorValidacionCruce, setErrorValidacionCruce] = useState(false)
   const [validandoCruce, setValidandoCruce] = useState(false)
+  const [matriculando, setMatriculando] = useState(false)
   const [error, setError] = useState(null)
   const [mensaje, setMensaje] = useState(null)
 
@@ -62,6 +63,7 @@ export default function AdminMatriculas() {
     setError(null)
     setMensaje(null)
     if (!estudianteId || !cursoId) return
+    setMatriculando(true)
     try {
       await adminService.matricular(estudianteId, cursoId)
       setMensaje('Estudiante matriculado correctamente.')
@@ -69,6 +71,8 @@ export default function AdminMatriculas() {
       adminService.vacantesDeCurso(cursoId).then(setVacantes).catch(() => setVacantes(null))
     } catch (err) {
       setError(err?.response?.data?.mensaje || 'No se pudo matricular al estudiante.')
+    } finally {
+      setMatriculando(false)
     }
   }
 
@@ -103,8 +107,8 @@ export default function AdminMatriculas() {
               )}
             </Col>
             <Col md={2}>
-              <Button type="submit" className="w-100" disabled={validandoCruce || errorValidacionCruce || Boolean(cruceAlerta) || (vacantes && vacantes.vacantesDisponibles <= 0)}>
-                {validandoCruce ? 'Verificando horario...' : 'Matricular'}
+              <Button type="submit" className="w-100" disabled={matriculando || validandoCruce || errorValidacionCruce || Boolean(cruceAlerta) || (vacantes && vacantes.vacantesDisponibles <= 0)}>
+                {matriculando ? 'Matriculando...' : validandoCruce ? 'Verificando horario...' : 'Matricular'}
               </Button>
             </Col>
           </Row>
