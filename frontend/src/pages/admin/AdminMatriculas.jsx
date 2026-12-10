@@ -8,6 +8,7 @@ export default function AdminMatriculas() {
   const [estudianteId, setEstudianteId] = useState('')
   const [cursoId, setCursoId] = useState('')
   const [matriculas, setMatriculas] = useState([])
+  const [busquedaMatricula, setBusquedaMatricula] = useState('')
   const [cargandoMatriculas, setCargandoMatriculas] = useState(false)
   const [errorMatriculas, setErrorMatriculas] = useState(false)
   const [vacantes, setVacantes] = useState(null)
@@ -88,6 +89,16 @@ export default function AdminMatriculas() {
     }
   }
 
+  const terminoBusqueda = busquedaMatricula.trim().toLowerCase()
+  const matriculasFiltradas = matriculas.filter((matricula) => {
+    const usuario = matricula.estudiante?.usuario
+    const datosEstudiante = [usuario?.codigo, usuario?.nombres, usuario?.apellidos]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+    return datosEstudiante.includes(terminoBusqueda)
+  })
+
   return (
     <>
       <Card className="card-custom p-3 mb-3">
@@ -141,10 +152,18 @@ export default function AdminMatriculas() {
       <Card className="card-custom p-3">
         <h5>Estudiantes matriculados {cursoId && `en el curso seleccionado`}</h5>
         {errorMatriculas && <Alert variant="danger">No se pudieron cargar las matrículas. Intenta seleccionar el curso nuevamente.</Alert>}
+        <Form.Control
+          className="mt-2"
+          type="search"
+          placeholder="Buscar por código o nombre del estudiante"
+          aria-label="Buscar matrículas por estudiante"
+          value={busquedaMatricula}
+          onChange={(e) => setBusquedaMatricula(e.target.value)}
+        />
         <Table striped hover responsive className="mt-2">
           <thead><tr><th>Código</th><th>Estudiante</th><th>Fecha matrícula</th><th>Estado</th></tr></thead>
           <tbody>
-            {matriculas.map((m) => (
+            {matriculasFiltradas.map((m) => (
               <tr key={m.id}>
                 <td>{m.estudiante?.usuario?.codigo}</td>
                 <td>{m.estudiante?.usuario?.nombres} {m.estudiante?.usuario?.apellidos}</td>
@@ -153,7 +172,7 @@ export default function AdminMatriculas() {
               </tr>
             ))}
             {cargandoMatriculas && <tr><td colSpan={4} className="text-center small-muted">Cargando matrículas...</td></tr>}
-            {!cargandoMatriculas && !errorMatriculas && matriculas.length === 0 && <tr><td colSpan={4} className="text-center small-muted">Selecciona un curso para ver sus matrículas</td></tr>}
+            {!cargandoMatriculas && !errorMatriculas && matriculasFiltradas.length === 0 && <tr><td colSpan={4} className="text-center small-muted">{terminoBusqueda ? 'No se encontraron matrículas con esa búsqueda' : 'Selecciona un curso para ver sus matrículas'}</td></tr>}
           </tbody>
         </Table>
       </Card>
